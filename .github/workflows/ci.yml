@@ -28,13 +28,13 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
       # python, uv, node, pnpm and bats all come from mise.toml, so the runner
       # resolves exactly what a local `mise run check` does. bats especially:
       # without it the shell suite silently doesn't run.
       - name: Set up mise
-        uses: jdx/mise-action@v5
+        uses: jdx/mise-action@v5.3.0
 
       - name: Install dependencies
         run: uv sync --locked
