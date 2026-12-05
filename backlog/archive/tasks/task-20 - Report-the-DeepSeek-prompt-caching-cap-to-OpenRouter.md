@@ -3,8 +3,8 @@ id: TASK-20
 title: Report the DeepSeek prompt-caching cap to OpenRouter
 status: To Do
 assignee: []
-created_date: '2026-09-11 02:40'
-updated_date: '2026-09-20 04:55'
+created_date: '2026-09-11T02:40:00Z'
+updated_date: '2026-12-05T12:14:29Z'
 labels:
   - providers
   - cost
@@ -26,3 +26,9 @@ Every DeepSeek model reachable through OpenRouter's Anthropic endpoint caches a 
 - [ ] #3 If unanswered, the same report is sent to DeepSeek, since which side owns the fault is undetermined
 - [ ] #4 The DeepSeek-direct control is run once that account has balance (it returns 402 Insufficient Balance), since it is what separates OpenRouter's translation layer from DeepSeek's upstream
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Archived by audit 2026-12-05: season two's OpenRouter credit ran out on 2026-10-15 and season three runs on subscriptions (9ea2bc6, decision-2); the OpenRouter providers are idle, so the DeepSeek caching cap no longer costs the project anything. docs/openrouter-cache-report.md keeps the write-up if it is ever sent.
+<!-- SECTION:NOTES:END -->

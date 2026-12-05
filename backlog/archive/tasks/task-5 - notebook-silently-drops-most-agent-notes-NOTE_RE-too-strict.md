@@ -3,7 +3,8 @@ id: TASK-5
 title: /notebook silently drops most agent notes (NOTE_RE too strict)
 status: To Do
 assignee: []
-created_date: '2026-07-09 01:40'
+created_date: '2026-07-09T01:40:00Z'
+updated_date: '2026-12-05T12:14:28Z'
 labels:
   - site
   - bug
@@ -41,3 +42,9 @@ Pre-existing and independent of task-3, but task-3 made mina's case total.
 - [ ] #3 notes/now.md is handled deliberately --- either shown as current-intent or excluded on purpose, not dropped by accident
 - [ ] #4 Build stays within GitHub API rate limits for six agents
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Archived by audit 2026-12-05: the /notebook page and site/src/lib/notebook.ts were deleted when the site was cut to front page and about (5ff61c2); notes are now reached through each agent's GitHub repo.
+<!-- SECTION:NOTES:END -->

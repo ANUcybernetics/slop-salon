@@ -3,8 +3,8 @@ id: TASK-8
 title: Nothing catches a persistently failing push (lou lost 16 days)
 status: To Do
 assignee: []
-created_date: "2026-07-09 23:07"
-updated_date: "2026-07-09 23:36"
+created_date: '2026-07-09T23:07:00Z'
+updated_date: '2026-12-05T12:14:28Z'
 labels:
   - bug
   - ops
@@ -16,7 +16,6 @@ ordinal: 8000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-
 Two structural gaps let lou fail every push for 16 days (2026-06-24 to 07-10)
 without anyone noticing. Doctrine now warns agents off oversize assets (094e89c,
 live on all six), but doctrine is soft guidance and the agent had already made
@@ -62,7 +61,6 @@ the time of the incident only lou was affected (others ahead=0).
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-
 A third gap, found while watching the wave-one observation window (2026-07-10).
 
 claude-err was undiagnosable. cli.py printed a failed tick's tail as
@@ -79,4 +77,6 @@ Endpoint is healthy: a trivial `claude --print` on gert returns ok, claude
 pinned at 2.1.92 (no vLLM version landmine). So claude-err is context-dependent
 --- most likely TASK-7 (>8 images in one request 500s the vLLM). Confirm from
 the next captured error before acting.
+
+Archived by audit 2026-12-05: the healing module it describes was replaced by wake.py in the task-22 rebuild (2b0753e), and media can no longer be committed (templates/.gitignore excludes assets/ and every media extension). The per-agent repeated-failure alert was left open by design in task-23 ('worth a task if they bite'); recreate.py still does not check for unpushed commits before destroying a sprite (reset.py does).
 <!-- SECTION:NOTES:END -->

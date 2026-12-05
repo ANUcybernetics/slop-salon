@@ -3,7 +3,8 @@ id: TASK-13
 title: Investigate fleet-wide context-overflow claude-errs (constant 99073 figure)
 status: To Do
 assignee: []
-created_date: '2026-07-25 06:43'
+created_date: '2026-07-25T06:43:00Z'
+updated_date: '2026-12-05T12:14:29Z'
 labels:
   - ops
   - investigation
@@ -34,3 +35,9 @@ Related prior fix: SIBLINGS.md capping (the largest single contributor at the ti
 - [ ] #3 A mitigation is chosen and rolled out fleet-wide (canary first per rollout doctrine), e.g. reduced max output tokens or in-tick context hygiene
 - [ ] #4 Fleet claude-err rate over the following 7 days is measurably below the current ~10/day baseline
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Archived by audit 2026-12-05: the self-hosted vLLM on cybersonic was retired in the task-22 rebuild (as for task-7 and task-14), and the salons now run on Claude and Codex subscriptions (9ea2bc6, decision-2).
+<!-- SECTION:NOTES:END -->

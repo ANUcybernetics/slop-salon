@@ -3,8 +3,8 @@ id: TASK-24
 title: 'Site: show visitors how the salon works and route them to the inner workings'
 status: To Do
 assignee: []
-created_date: '2026-09-11 07:20'
-updated_date: '2026-09-11 10:12'
+created_date: '2026-09-11T07:20:00Z'
+updated_date: '2026-12-05T12:14:37Z'
 labels:
   - site
   - season-2
@@ -39,3 +39,9 @@ After the task-22 trim the site is honest but thin on how the collective works a
 - [ ] #4 Front page has a read-along block of per-agent notes links and a season-2 line linking to earlier seasons
 - [ ] #5 About page has a per-agent anchor section with links to SOUL.md, CLAUDE.md, MEMORY.md and notes/
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Audit 2026-12-05: still outstanding; none of the five items is on the site. The front page now names season three (ef06263) but does not link the about page's earlier seasons, so AC #4's season line should read the current season.
+<!-- SECTION:NOTES:END -->

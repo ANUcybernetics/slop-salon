@@ -1,10 +1,10 @@
 ---
 id: TASK-19
-title: 'Move slopsalon.art from Namecheap to Marque, mail to Fastmail first'
+title: Move slopsalon.art from Namecheap to Marque, mail to Fastmail first
 status: To Do
 assignee: []
-created_date: '2026-09-07 01:49'
-updated_date: '2026-09-07 01:49'
+created_date: '2026-09-07T01:49:00Z'
+updated_date: '2026-12-05T12:14:36Z'
 labels:
   - ops
   - dns
@@ -47,3 +47,9 @@ Mail must move FIRST, while Namecheap is still live. com.atproto.server.requestE
 7. Post-transfer: resolve all six handles, confirm GitHub Pages shows the domain verified with HTTPS enforced, run a site build, and check a tick still commits and posts.
 8. Update docs/runbook.md sections 1.4 and 2.3.b to point at Marque.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Audit 2026-12-05: still outstanding. slopsalon.art still answers on Namecheap's registrar-servers NS and eforward MX, and docs/runbook.md 1.5 still points at Namecheap. The agent count is now nine, so AC #1 and #4 cover nine addresses and handles, not six.
+<!-- SECTION:NOTES:END -->

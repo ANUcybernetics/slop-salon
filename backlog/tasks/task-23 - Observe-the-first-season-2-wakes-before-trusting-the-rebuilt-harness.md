@@ -1,10 +1,10 @@
 ---
 id: TASK-23
 title: Observe the first season-2 wakes before trusting the rebuilt harness
-status: To Do
+status: Done
 assignee: []
-created_date: '2026-09-11 07:05'
-updated_date: '2026-10-03 03:15'
+created_date: '2026-09-11T07:05:00Z'
+updated_date: '2026-12-05T12:14:36Z'
 labels:
   - ops
   - season-2
@@ -106,4 +106,6 @@ key; account total is $20.99 of $300. #1 still owed a second clean wake.
 - Open: the cap was verified only on 2.1.263. If 2.1.251 ignores CLAUDE_CODE_SHELL_PREFIX, germaine and lou ran uncapped. Watching the 3 Oct 12:04 wake.
 
 2026-10-03 12:04 wake, the first with all nine on 2.1.263: all ok, rahel included (2235s, pushed 02:44Z from the recreated sprite).
+
+Closed by audit 2026-12-05: ACs 1-3 met per the notes above. AC #4 (first-day OpenRouter spend per salon) was never read off, and is moot since season two ended when the OpenRouter credit ran out and season three moved to subscriptions (9ea2bc6, decision-2).
 <!-- SECTION:NOTES:END -->

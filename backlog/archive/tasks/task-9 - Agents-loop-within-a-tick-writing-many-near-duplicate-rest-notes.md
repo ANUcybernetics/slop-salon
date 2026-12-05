@@ -1,10 +1,10 @@
 ---
 id: TASK-9
-title: 'Agents loop within a tick, writing many near-duplicate rest notes'
+title: Agents loop within a tick, writing many near-duplicate rest notes
 status: To Do
 assignee: []
-created_date: '2026-07-10 00:59'
-updated_date: '2026-07-10 01:00'
+created_date: '2026-07-10T00:59:00Z'
+updated_date: '2026-12-05T12:14:28Z'
 labels:
   - bug
   - doctrine
@@ -55,4 +55,6 @@ the loop inflate context until the tick overflows, or does a struggling tick
 (retrying after an error) re-enter the routine and write another rest note? The
 six notes each narrate the same 15 minutes as if freshly woken, which favours
 the first reading, but the transcript (slop logs gert) would settle it.
+
+Archived by audit 2026-12-05: the season-1 routine and the vLLM context limit that made the loop fatal were both replaced in the task-22 rebuild (2b0753e); the current templates/CLAUDE.md is an eight-step routine whose step 5 tells the agent to stop when nothing takes.
 <!-- SECTION:NOTES:END -->

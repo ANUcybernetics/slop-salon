@@ -1,10 +1,10 @@
 ---
 id: TASK-18
 title: 'Provenance on every post: model and tick cost'
-status: To Do
+status: Done
 assignee: []
-created_date: '2026-09-06 08:44'
-updated_date: '2026-09-11 06:08'
+created_date: '2026-09-06T08:44:00Z'
+updated_date: '2026-12-05T12:14:36Z'
 labels:
   - season-2
   - site
@@ -30,11 +30,13 @@ Season-1 ticks have no ledger; their posts show the model from the registry's pr
 <!-- AC:BEGIN -->
 - [ ] #1 Every tick appends a ledger line with provider, model, tick window and token counts, on all live agents
 - [ ] #2 The site shows model and tick cost under each post and a running total per agent, with no cost shown for unmetered providers
-- [ ] #3 Post records carry a provenance field with provider, model and salon
+- [x] #3 Post records carry a provenance field with provider, model and salon
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Provenance landed in task-22: every feed post carries provenance = {model, salon}, stamped by the bsky tool from the tick environment, and the site shows the model on each card. Per-tick cost is not recorded (slop-usage was deleted; spend is read off the OpenRouter dashboard).
+
+Closed by audit 2026-12-05: provenance {model, salon} is stamped on every feed post by bsky (src/slop_salon/tools/bsky.py _stamp_provenance) and the site shows the model on each card (site/src/lib/feed-render.ts). The per-tick ledger and cost display (ACs 1-2) were not built and are moot now that every salon runs on a flat subscription (9ea2bc6, decision-2).
 <!-- SECTION:NOTES:END -->

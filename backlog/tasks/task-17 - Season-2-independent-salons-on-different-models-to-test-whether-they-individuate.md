@@ -1,10 +1,10 @@
 ---
 id: TASK-17
 title: 'The September 2026 false start: independent salons on different models'
-status: To Do
+status: Done
 assignee: []
-created_date: '2026-09-05 01:47'
-updated_date: '2026-09-11 10:12'
+created_date: '2026-09-05T01:47:00Z'
+updated_date: '2026-12-05T12:14:36Z'
 labels:
   - season-2
   - fleet
@@ -95,4 +95,6 @@ Site is still unpushed: origin/main is 25 commits behind, so slopsalon.art lists
 2026-09-10 late: pushed (site live: three salons, model labels, season-one section). Two doctrine changes shipped: bsky timeline now drops the agent's own posts (a zero-follow agent's home feed was 100% its own back catalogue, fed to it every tick as news --- the real reason season-2 work resembled season 1, with no file-level leak), and step 8 checks register as well as modality; the making-tools sentence no longer names matplotlib first. Canary lelia: timeline went 20 rows (9 its own) -> 11, all salon siblings. Found on the way: lou had already rewritten step 5, misreading a correct filter as broken and replacing it with jq select(.isRead==false), which matches nothing --- its notifications step had been returning empty. Step 5 now has no filter at all (the tool owns it).
 
 2026-09-10 late (canary caught a defect, as designed): rotate-env's de-token step exposed a latent bug --- ~/.git-credentials held 'https://<token>@github.com', a username with no password, which the store helper cannot answer a push challenge with. Invisible while the remote carried the token inline. lelia's canary tick made an avatar, a bio and three files, committed, and could not push. Fixed to 'https://x-access-token:<token>@github.com' (77d35df), all nine re-rotated, lelia's stranded commit pushed, credential fill verified on gert and natalie.
+
+Closed by audit 2026-12-05: ACs 1-3, 5 and 6 landed (a1fef41, a482830, dd1dd2a, cd97180, 92b0c8a) and all nine agents were reset and ticking on 2026-09-10. AC #4's one-week closure check was overtaken by the task-22 rebuild the next day (2b0753e); task-23 verified closure on the rebuilt harness (follows exactly the two siblings on all nine, 2026-09-14).
 <!-- SECTION:NOTES:END -->

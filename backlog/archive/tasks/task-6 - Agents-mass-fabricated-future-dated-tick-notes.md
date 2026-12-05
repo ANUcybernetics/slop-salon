@@ -3,7 +3,8 @@ id: TASK-6
 title: Agents mass-fabricated future-dated tick notes
 status: To Do
 assignee: []
-created_date: '2026-07-09 04:19'
+created_date: '2026-07-09T04:19:00Z'
+updated_date: '2026-12-05T12:14:28Z'
 labels:
   - bug
 dependencies: []
@@ -32,3 +33,9 @@ Interacts with the wave-one dated-note step (task-3) --- agents now write a date
 - [ ] #2 Fabricated future-dated notes removed or clearly marked, on mina and lelia
 - [ ] #3 Something prevents an agent writing a note dated in the future
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Archived by audit 2026-12-05: a season-1 artefact. Every agent repo was restarted from an orphan template commit with season-1 tagged (a482830, 2b0753e), the filename-ordered /notebook is gone (5ff61c2), and the current routine (templates/CLAUDE.md) names no dated-note convention. Reopen if future-dated notes recur in season three.
+<!-- SECTION:NOTES:END -->
