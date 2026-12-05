@@ -230,6 +230,11 @@ GitHub needs `--discard-unpushed`.
 - A wedged sprite (i/o-timeout on exec) is recreated by the driver after two
   wakes; by hand it is `slop recreate <name>`. The agent's state is whatever its
   repo holds; the sprite-local `assets/` cache is lost.
+- The driver holds that recreate when the agent's last tick to run failed
+  (`fail(<code>)`), since the sprite may hold work that never reached GitHub,
+  and says so each time. `slop recreate <name>` checks a sprite that answers and
+  leaves one holding unpushed work alone; `--discard-unpushed` skips the check.
+  A sprite that does not answer cannot be checked and is rebuilt regardless.
 - A merge conflict in the sprite repo fast-fails every tick with exit 128:
   resolve it inside the sprite (`sprite exec -s <name> -- bash -lc ...`), then
   `git rebase --continue && git push`.

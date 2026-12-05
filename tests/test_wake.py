@@ -235,6 +235,49 @@ def test_run_recreates_after_two_wedged_wakes(registry, tmp_path):
     assert not report.ok  # the wedged tick still failed this wake
 
 
+def test_run_does_not_recreate_a_wedged_sprite_whose_last_tick_failed(registry, tmp_path):
+    """A tick that exited non-zero never reached its push, so the sprite may
+    hold the only copy of that work; destroying it is a person's call."""
+    config = load_config(registry)
+    state = tmp_path / "wedges.json"
+    recreated: list[str] = []
+    lines: list[str] = []
+    for lou in (CONFLICT, WEDGE, WEDGE):
+        sprites = FakeSprites({"lou": [lou], "mina": [OK], "gert": [OK]})
+        wake.run(config, sprites, recreate_fn=recreated.append, echo=lines.append, state_path=state)
+    assert recreated == []
+    assert any("lou" in line and "fail(128)" in line and "not recreating" in line for line in lines)
+
+
+def test_a_tick_that_finishes_clears_the_hold(registry, tmp_path):
+    config = load_config(registry)
+    state = tmp_path / "wedges.json"
+    recreated: list[str] = []
+    for lou in (CONFLICT, OK, WEDGE, WEDGE):
+        sprites = FakeSprites({"lou": [lou], "mina": [OK], "gert": [OK]})
+        wake.run(
+            config, sprites, recreate_fn=recreated.append, echo=lambda _: None, state_path=state
+        )
+    assert recreated == ["lou"]
+
+
+def test_unpushed_record_follows_the_last_tick_to_run():
+    state: dict[str, str] = {}
+    wake.update_unpushed(state, {"lou": "fail(1)", "mina": "ok"})
+    assert state == {"lou": "fail(1)"}
+    wake.update_unpushed(state, {"lou": "wedge"})  # nothing ran: what was known stands
+    assert state == {"lou": "fail(1)"}
+    wake.update_unpushed(state, {"lou": "claude-err"})  # exited 0, so slop-tick pushed
+    assert state == {}
+
+
+def test_clear_unpushed_forgets_a_rebuilt_sprite(tmp_path):
+    path = tmp_path / "unpushed.json"
+    path.write_text('{"lou": "fail(1)", "mina": "fail(128)"}')
+    wake.clear_unpushed("lou", path)
+    assert wake.load_unpushed(path) == {"mina": "fail(128)"}
+
+
 def test_run_holds_off_when_the_platform_is_down(registry, tmp_path):
     config = load_config(registry)
     state = tmp_path / "wedges.json"

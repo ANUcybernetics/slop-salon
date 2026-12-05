@@ -34,6 +34,7 @@ from . import wake as wake_mod
 from . import watchdog
 from .config import load_config
 from .provision import EGRESS_RULES, build_template_files, provision_agent
+from .recreate import UnpushedWorkError
 from .recreate import recreate as recreate_agent
 from .reset import SEASON
 from .reset import reset as reset_agent
@@ -622,10 +623,21 @@ def new(
 @app.command()
 def recreate(
     name: str = typer.Argument(..., help="Agent whose sprite to destroy and rebuild"),
+    discard_unpushed: bool = typer.Option(
+        False, "--discard-unpushed", help="Recreate even if the sprite holds work not on GitHub"
+    ),
     config_path: str = CONFIG_OPTION,
 ):
-    """Destroy and rebuild an agent's sprite from its repo (the wedge remedy)."""
-    recreate_agent(name, config_path=config_path or "slop_salon.toml")
+    """Destroy and rebuild an agent's sprite from its repo (the wedge remedy).
+    A sprite that answers and holds unpushed work is left alone."""
+    try:
+        recreate_agent(
+            name, config_path=config_path or "slop_salon.toml", discard_unpushed=discard_unpushed
+        )
+    except UnpushedWorkError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    wake_mod.clear_unpushed(name)
 
 
 @app.command()

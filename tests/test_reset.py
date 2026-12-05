@@ -308,7 +308,11 @@ def test_reset_runs_steps_in_order_with_fresh_siblings(registry):
     assert order == ["session", "preflight", "push", "recreate", "bluesky"]
     create.assert_called_once_with("lou.slopsalon.art", "lou-pw")
     preflight.assert_called_once_with(sprites, "lou", "~/slop-salon-lou", strict=True)
-    recreate.assert_called_once_with("lou", config_path="slop_salon.toml", sprites=sprites)
+    # Its own unpushed check would refuse: the orphan push has replaced the
+    # branch the sprite's commits were on.
+    recreate.assert_called_once_with(
+        "lou", config_path="slop_salon.toml", sprites=sprites, discard_unpushed=True
+    )
     # The home feed is the salon: the siblings are followed as part of the reset.
     bluesky.assert_called_once_with(session, ["mina.slopsalon.art"], marker=True)
 
@@ -335,6 +339,22 @@ def test_reset_discard_unpushed_still_refuses_a_running_tick(registry):
         sprites.exec.return_value = MagicMock(stdout="4242\n", stderr="", exit_code=0)
         sprites_class.return_value = sprites
         reset("lou", discard_unpushed=True)
+    push.assert_not_called()
+
+
+def test_reset_refuses_a_sprite_holding_work_the_tag_would_miss(registry):
+    idle = MagicMock(stdout="", stderr="", exit_code=0)
+    dirty = MagicMock(stdout="slop-recreate: sprite up\nahead 0\ndirty 2\n", stderr="", exit_code=0)
+    with (
+        patch.object(reset_mod, "SpritesClient") as sprites_class,
+        patch.object(reset_mod, "create_session", return_value=_session()),
+        patch.object(reset_mod, "push_season_reset") as push,
+        pytest.raises(SystemExit, match="2 uncommitted file"),
+    ):
+        sprites = MagicMock()
+        sprites.exec.side_effect = [idle, dirty]
+        sprites_class.return_value = sprites
+        reset("lou")
     push.assert_not_called()
 
 

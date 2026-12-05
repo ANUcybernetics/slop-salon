@@ -75,5 +75,8 @@ pkill -f "shell-snapshots/snapshot-zsh" 2>/dev/null || true
 if ! git diff --quiet HEAD || [[ -n "$(git ls-files --others --exclude-standard)" ]]; then
     git add -A
     git commit -q -m "session $(date -Iseconds)"
-    git push --quiet
 fi
+# Push every tick, including one with nothing to commit: a push that failed
+# last tick would otherwise wait until the agent next changes a file, and
+# `slop wake` reads an exit of 0 as "GitHub has everything this sprite holds".
+git push --quiet

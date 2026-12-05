@@ -2,10 +2,11 @@
 
 Driven by `slop-wake.timer` on the admin box. Firings never overlap (systemd
 does not restart an active oneshot), so there is no global slot bookkeeping and no
-in-sprite lock; the only state carried between wakes is a per-agent count of
-consecutive wedges, kept so a second wedge in a row triggers a recreate. A
-wedge is a tick whose sprite never reported for duty, twice running --- see
-`never_started`.
+in-sprite lock. Two things are carried between wakes, per agent: a count of
+consecutive wedges, kept so a second wedge in a row triggers a recreate, and
+whether its last tick to run failed, kept so that recreate is held while the
+sprite may hold work that never reached GitHub. A wedge is a tick whose sprite
+never reported for duty, twice running --- see `never_started`.
 """
 
 from __future__ import annotations
@@ -95,19 +96,55 @@ def wedge_state_path() -> Path:
     return Path(base) / "slop" / "wedges.json"
 
 
-def load_wedges(path: Path) -> dict[str, int]:
+def unpushed_state_path() -> Path:
+    return wedge_state_path().with_name("unpushed.json")
+
+
+def _load_state(path: Path) -> dict:
     try:
         data = json.loads(path.read_text())
     except FileNotFoundError, json.JSONDecodeError:
         return {}
-    return {k: int(v) for k, v in data.items()} if isinstance(data, dict) else {}
+    return data if isinstance(data, dict) else {}
 
 
-def save_wedges(path: Path, state: dict[str, int]) -> None:
+def _save_state(path: Path, state: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(state, indent=2, sort_keys=True))
     tmp.replace(path)
+
+
+def load_wedges(path: Path) -> dict[str, int]:
+    return {k: int(v) for k, v in _load_state(path).items()}
+
+
+def save_wedges(path: Path, state: dict[str, int]) -> None:
+    _save_state(path, state)
+
+
+def load_unpushed(path: Path) -> dict[str, str]:
+    return {k: str(v) for k, v in _load_state(path).items()}
+
+
+def update_unpushed(state: dict[str, str], statuses: dict[str, str]) -> None:
+    """Record, per agent, the status of its last tick to run if that tick
+    failed: `slop-tick` ends with its push, so a tick that exited non-zero may
+    have left commits or a dirty tree in the sprite. A tick that exits 0 pushed
+    and clears the record; a wedge ran nothing, so what was known stands."""
+    for name, status in statuses.items():
+        if status.startswith("fail"):
+            state[name] = status
+        elif status != "wedge":
+            state.pop(name, None)
+
+
+def clear_unpushed(name: str, path: Path | None = None) -> None:
+    """Forget `name`'s record: its sprite has been rebuilt from the repo."""
+    target = path or unpushed_state_path()
+    state = load_unpushed(target)
+    if state.pop(name, None) is not None:
+        _save_state(target, state)
 
 
 def update_wedges(state: dict[str, int], statuses: dict[str, str]) -> tuple[list[str], bool]:
@@ -219,12 +256,23 @@ def run(
     state = load_wedges(path)
     due, report.platform_incident = update_wedges(state, report.statuses)
     save_wedges(path, state)
+    unpushed_path = path.with_name(unpushed_state_path().name)
+    unpushed = load_unpushed(unpushed_path)
+    update_unpushed(unpushed, report.statuses)
+    _save_state(unpushed_path, unpushed)
     if report.platform_incident:
         echo(
             f"PLATFORM INCIDENT: {sum(s == 'wedge' for s in report.statuses.values())} sprites "
             "wedged at once; holding off recreate, check sprites.dev"
         )
     for name in due:
+        if name in unpushed:
+            echo(
+                f"{name}: wedged {WEDGE_RECREATE_AFTER} wakes running, but its last tick to run "
+                f"ended {unpushed[name]} and may have left work off GitHub; not recreating "
+                f"(`slop recreate {name}` gives that work up)"
+            )
+            continue
         echo(f"{name}: wedged {WEDGE_RECREATE_AFTER} wakes running, recreating")
         try:
             recreate_fn(name)

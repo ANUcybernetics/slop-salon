@@ -27,7 +27,7 @@ import httpx
 
 from .config import load_config
 from .provision import build_template_files, write_files
-from .recreate import recreate
+from .recreate import UnreachableError, recreate, unpushed_work
 from .sprites import SpriteExecutor, SpritesClient
 from .tools.bsky import DEFAULT_TIMEOUT, Session, create_session
 
@@ -218,8 +218,8 @@ def _sprite_sh(sprites: SpriteExecutor, sprite_id: str, script: str):
 
 
 def preflight_sprite(sprites: SpriteExecutor, sprite_id: str, repo_dir: str, strict: bool) -> None:
-    """Refuse a sprite mid-tick; with `strict`, also one holding unpushed commits
-    (the tag would miss them)."""
+    """Refuse a sprite mid-tick; with `strict`, also one that holds work that
+    never reached GitHub (the tag would miss it) or that does not answer."""
     running = _sprite_sh(
         sprites,
         sprite_id,
@@ -229,16 +229,12 @@ def preflight_sprite(sprites: SpriteExecutor, sprite_id: str, repo_dir: str, str
         raise SystemExit(f"{sprite_id}: a tick is running; wait for it before resetting")
     if not strict:
         return
-    unpushed = _sprite_sh(
-        sprites,
-        sprite_id,
-        f"cd {repo_dir} && git fetch --quiet && git log --oneline @{{u}}..HEAD 2>/dev/null | wc -l",
-    )
-    if unpushed.exit_code != 0 or unpushed.stdout.strip() not in ("", "0"):
-        raise SystemExit(
-            f"{sprite_id}: unpushed commits or an unreadable repo ({unpushed.stdout.strip()!r}); "
-            "push or pass --discard-unpushed"
-        )
+    try:
+        held = unpushed_work(sprites, sprite_id, repo_dir)
+    except UnreachableError as exc:
+        raise SystemExit(f"{exc}; retry, or pass --discard-unpushed") from exc
+    if held:
+        raise SystemExit(f"{sprite_id}: the sprite holds {held}; push or pass --discard-unpushed")
 
 
 def reset(
@@ -303,7 +299,9 @@ def reset(
         print("[4/5] Skipping sprite recreate (--skip-sprite)")
     else:
         print("[4/5] Recreating sprite")
-        recreate(name, config_path=str(config_path), sprites=sprites)
+        # Pre-flighted in step 2; since the orphan push, every commit in the
+        # sprite's clone reads as unpushed.
+        recreate(name, config_path=str(config_path), sprites=sprites, discard_unpushed=True)
 
     if session is None:
         print("[5/5] Skipping Bluesky hygiene (--skip-bluesky)")

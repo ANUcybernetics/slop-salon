@@ -162,12 +162,24 @@ EOF
     [ "$(git log --oneline | wc -l)" -eq 3 ]
 }
 
-@test "skips the commit when nothing changed" {
+@test "skips the commit when nothing changed, and still pushes" {
     printf '#!/usr/bin/env bash\nexit 0\n' > "$STUB_DIR/agent-run"
     run "$SLOP_TICK" "tick"
     [ "$status" -eq 0 ]
     [ "$(git log --oneline | wc -l)" -eq 1 ]
-    ! grep -q "git push" "$HOME/git-calls.txt" 2>/dev/null
+    # An earlier tick's failed push leaves commits only a push can move.
+    grep -q "git push" "$HOME/git-calls.txt"
+}
+
+@test "a failed push fails the tick" {
+    cat > "$STUB_DIR/git" <<EOF
+#!/usr/bin/env bash
+[[ "\$1" == "pull" ]] && exit 0
+[[ "\$1" == "push" ]] && exit 1
+exec "$REAL_GIT" "\$@"
+EOF
+    run "$SLOP_TICK" "tick"
+    [ "$status" -ne 0 ]
 }
 
 @test "a failed agent still commits partial work and says so on stderr" {
