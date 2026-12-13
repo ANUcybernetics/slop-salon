@@ -18,8 +18,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -43,19 +41,21 @@ jobs:
         uses: actions/cache@v6.1.0
         with:
           path: ${{ env.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('site/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
+          key: ${{ runner.os }}-pnpm-v2-${{ hashFiles('site/pnpm-lock.yaml', 'mise.lock') }}
 
       - name: Cache Astro image optimisation
         uses: actions/cache@v6.1.0
         with:
           path: site/node_modules/.astro
-          key: ${{ runner.os }}-astro-${{ github.sha }}
+          key: ${{ runner.os }}-astro-${{ hashFiles('site/pnpm-lock.yaml', 'site/astro.config.ts') }}
           restore-keys: |
             ${{ runner.os }}-astro-
 
       - run: pnpm install --frozen-lockfile
+        working-directory: site
+
+      - name: Check formatting
+        run: pnpm run format:check
         working-directory: site
 
       - name: Lint
@@ -64,10 +64,6 @@ jobs:
 
       - name: Lint CSS
         run: pnpm run lint:css
-        working-directory: site
-
-      - name: Check formatting
-        run: pnpm run format:check
         working-directory: site
 
       - name: Typecheck
@@ -87,6 +83,9 @@ jobs:
           path: site/dist
 
   deploy:
+    permissions:
+      pages: write
+      id-token: write
     needs: build
     runs-on: ubuntu-latest
     environment:
