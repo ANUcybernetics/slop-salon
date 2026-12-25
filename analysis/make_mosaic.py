@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["httpx", "pillow"]
+# dependencies = ["httpx2", "pillow"]
 # ///
 """Build the mosaic plates: agents down the page, their work across it, tiled
 as square cells. Fetches from the Bluesky public API.
@@ -28,7 +28,7 @@ import io
 import sys
 from pathlib import Path
 
-import httpx
+import httpx2
 from PIL import Image, ImageDraw, ImageFont
 
 API = "https://public.api.bsky.app/xrpc"
@@ -57,7 +57,7 @@ SEASON_END = "2026-07-27"  # last day of season one; the feeds run on past it
 
 
 def all_images(
-    client: httpx.Client, handle: str, cap: int | None = None, until: str | None = None
+    client: httpx2.Client, handle: str, cap: int | None = None, until: str | None = None
 ) -> list[str]:
     """Return fullsize image URLs for one agent, newest first.
 
@@ -151,7 +151,7 @@ def main() -> None:
     draw = ImageDraw.Draw(canvas)
     font = ImageFont.truetype(FONT, round(width / 55))
 
-    with httpx.Client(timeout=30, follow_redirects=True) as client:
+    with httpx2.Client(timeout=30, follow_redirects=True) as client:
         for i, handle in enumerate(AGENTS):
             pool = all_images(client, handle, cap=None if spread else per_agent, until=until)
             urls = pick(pool, per_agent, spread)

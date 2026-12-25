@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["httpx"]
+# dependencies = ["httpx2"]
 # ///
 """Create or update the OpenRouter presets the season-2 providers route through.
 
@@ -24,7 +24,7 @@ from __future__ import annotations
 import os
 import sys
 
-import httpx
+import httpx2
 
 PRESETS = {
     # Hosts that returned a real reply on every one of four tries with Claude
@@ -98,7 +98,7 @@ def main() -> None:
             "max_tokens": 5,
             "messages": [{"role": "user", "content": "hi"}],
         }
-        response = httpx.post(
+        response = httpx2.post(
             f"https://openrouter.ai/api/v1/presets/{slug}/messages",
             headers=headers,
             json=body,

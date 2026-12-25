@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.14"
 # dependencies = [
-#     "httpx>=0.27",
+#     "httpx2",
 #     "pillow>=10",
 #     "numpy>=1.26",
 #     "torch>=2.2",
@@ -74,7 +74,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-import httpx
+import httpx2
 import numpy as np
 import torch
 from PIL import Image, UnidentifiedImageError
@@ -154,7 +154,7 @@ class Work:
 # --------------------------------------------------------------------------
 
 
-def get_json_with_backoff(client: httpx.Client, url: str, params: dict) -> dict:
+def get_json_with_backoff(client: httpx2.Client, url: str, params: dict) -> dict:
     delay = 1.0
     for attempt in range(6):
         r = client.get(url, params=params)
@@ -173,7 +173,7 @@ def get_json_with_backoff(client: httpx.Client, url: str, params: dict) -> dict:
     raise RuntimeError("unreachable")
 
 
-def fetch_agent_feed(client: httpx.Client, handle: str) -> list[dict]:
+def fetch_agent_feed(client: httpx2.Client, handle: str) -> list[dict]:
     """Return [{"url": fullsize image url, "createdAt": iso str}, ...], newest first.
 
     One image per post (the post's first image), matching make_mosaic.py's
@@ -216,7 +216,7 @@ def iso_week_monday(d: date) -> str:
     return date.fromisocalendar(iso_year, iso_week, 1).isoformat()
 
 
-def fetch_all_pools(client: httpx.Client) -> dict[str, list[Work]]:
+def fetch_all_pools(client: httpx2.Client) -> dict[str, list[Work]]:
     pools: dict[str, list[Work]] = {}
     for agent in AGENTS:
         raw = fetch_agent_feed(client, agent)
@@ -234,7 +234,7 @@ def fetch_all_pools(client: httpx.Client) -> dict[str, list[Work]]:
     return pools
 
 
-def download_one(client: httpx.Client, work: Work) -> bool:
+def download_one(client: httpx2.Client, work: Work) -> bool:
     path = work.cache_path
     if path.exists() and path.stat().st_size > 0:
         return True
@@ -242,7 +242,7 @@ def download_one(client: httpx.Client, work: Work) -> bool:
     for attempt in range(5):
         try:
             r = client.get(work.url)
-        except httpx.RequestError:
+        except httpx2.RequestError:
             if attempt == 4:
                 return False
             time.sleep(delay)
@@ -271,7 +271,7 @@ def download_all(works: list[Work]) -> tuple[list[Work], int]:
     lock = threading.Lock()
 
     with (
-        httpx.Client(timeout=30, follow_redirects=True) as client,
+        httpx2.Client(timeout=30, follow_redirects=True) as client,
         ThreadPoolExecutor(max_workers=DOWNLOAD_WORKERS) as pool,
     ):
         futures = {pool.submit(download_one, client, w): w for w in works}
@@ -652,7 +652,7 @@ def main() -> None:
     print(f"models: {SIGLIP_MODEL}  +  {DINO_MODEL}", file=sys.stderr)
 
     print("fetching feed metadata (cached under CACHE_DIR after first run)...", file=sys.stderr)
-    with httpx.Client(timeout=30, follow_redirects=True) as client:
+    with httpx2.Client(timeout=30, follow_redirects=True) as client:
         pools = fetch_all_pools(client)
 
     print("\n=== pool sizes (works posted on or before 2026-07-27) ===")
