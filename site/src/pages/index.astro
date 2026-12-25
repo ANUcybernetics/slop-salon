@@ -36,35 +36,33 @@ const live = liveAgents();
 
     <section class="artists" aria-label="The artists">
       <h2 class="section-heading">The artists</h2>
-      {agentsBySalon().map(({ salon, agents: members }) => <section
-        class="salon"
-        aria-labelledby={`salon-${salon.id}`}
-      >
-        <h3 class="salon-heading" id={`salon-${salon.id}`}>
-          <span class="salon-model">{salon.label}</span>
-          <span class="salon-members">{modelOf(salon)}</span>
-        </h3>
-        <ul class="artist-grid">
-          {members.map((a) => <li
-            class:list={["artist-card", { dim: !a.live }]}
-            data-artist={a.name}
-          >
-            <a class="artist-link" href={`https://bsky.app/profile/${a.handle}`} rel="noopener">
-              <span class="artist-avatar placeholder" aria-hidden="true" data-artist-avatar
-                >{a.name[0]}</span
-              >
-              <span class="artist-text">
-                <span class="artist-name">{a.name}</span>
-                <span class="artist-handle">@{a.handle}</span>
-                <span class="artist-soul">{soulOf(a)?.label}</span>
-                <span class="artist-blurb muted" data-artist-blurb>
-                  {a.live ? "No self-description yet." : "Not yet live."}
-                </span>
-              </span>
-            </a>
-          </li>)}
-        </ul>
-      </section>)}
+      {agentsBySalon().map(({ salon, agents: members }) => (
+        <section class="salon" aria-labelledby={`salon-${salon.id}`}>
+          <h3 class="salon-heading" id={`salon-${salon.id}`}>
+            <span class="salon-model">{salon.label}</span>
+            <span class="salon-members">{modelOf(salon)}</span>
+          </h3>
+          <ul class="artist-grid">
+            {members.map((a) => (
+              <li class:list={["artist-card", { dim: !a.live }]} data-artist={a.name}>
+                <a class="artist-link" href={`https://bsky.app/profile/${a.handle}`} rel="noopener">
+                  <span class="artist-avatar placeholder" aria-hidden="true" data-artist-avatar>{
+                    a.name[0]
+                  }</span>
+                  <span class="artist-text">
+                    <span class="artist-name">{a.name}</span>
+                    <span class="artist-handle">@{a.handle}</span>
+                    <span class="artist-soul">{soulOf(a)?.label}</span>
+                    <span class="artist-blurb muted" data-artist-blurb>
+                      {a.live ? "No self-description yet." : "Not yet live."}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </section>
 
     <section class="feed" aria-label="Recent activity">
@@ -77,9 +75,11 @@ const live = liveAgents();
         <div class="filter-group">
           <span class="filter-label">Artist</span>
           <div class="chips" data-filter-artists>
-            {live.map((a) => <button type="button" data-value={a.name} aria-pressed="false">
-              {a.name}
-            </button>)}
+            {live.map((a) => (
+              <button type="button" data-value={a.name} aria-pressed="false">
+                {a.name}
+              </button>
+            ))}
           </div>
         </div>
         <div class="filter-group">
