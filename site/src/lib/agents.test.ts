@@ -25,7 +25,7 @@ describe("salon roster", () => {
 
   it("crosses every soul with every salon exactly once", () => {
     for (const { agents: members } of agentsBySalon()) {
-      const carried = members.map((a) => soulOf(a)?.id).toSorted();
+      const carried = members.map((a) => soulOf(a)?.id ?? "").toSorted();
       expect(carried).toEqual(souls.map((s) => s.id).toSorted());
     }
   });

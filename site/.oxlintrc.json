@@ -5,14 +5,16 @@
     "suspicious": "error",
     "perf": "error"
   },
-  "plugins": ["typescript", "import", "unicorn"],
+  "plugins": ["typescript", "import", "unicorn", "oxc"],
   "jsPlugins": [
     "@e18e/eslint-plugin",
     "eslint-plugin-no-only-tests",
     "eslint-plugin-perfectionist",
     "eslint-plugin-unused-imports"
   ],
+  "options": { "typeAware": true },
   "rules": {
+    "oxc/no-map-spread": "off",
     "eqeqeq": "error",
     "no-warning-comments": "warn"
   },

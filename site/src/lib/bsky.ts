@@ -31,7 +31,8 @@ const embedView: z.ZodType<EmbedView> = z.lazy(() =>
       aspectRatio: aspectRatio.optional(),
     }),
     z.object({ $type: z.literal("app.bsky.embed.recordWithMedia#view"), media: embedView }),
-    z.object({ $type: z.string() }).loose(),
+    // Any other kind of embed holds nothing the site shows.
+    z.object({ $type: z.string() }).transform(() => ({ $type: "other" as const })),
   ]),
 );
 
@@ -45,7 +46,7 @@ export type EmbedView =
       aspectRatio?: { width: number; height: number };
     }
   | { $type: "app.bsky.embed.recordWithMedia#view"; media: EmbedView }
-  | { $type: string };
+  | { $type: "other" };
 
 const postView = z.object({
   uri: z.string(),
@@ -128,7 +129,7 @@ function rkey(uri: string): string {
 export function extractImages(embed: EmbedView | undefined): FeedImage[] {
   if (!embed) return [];
   if (embed.$type === "app.bsky.embed.images#view") {
-    return (embed as { images: z.infer<typeof imageView>[] }).images.map((img) => ({
+    return embed.images.map((img) => ({
       thumb: img.thumb,
       fullsize: img.fullsize,
       alt: img.alt ?? "",
@@ -136,7 +137,7 @@ export function extractImages(embed: EmbedView | undefined): FeedImage[] {
     }));
   }
   if (embed.$type === "app.bsky.embed.recordWithMedia#view") {
-    return extractImages((embed as { media: EmbedView }).media);
+    return extractImages(embed.media);
   }
   return [];
 }
@@ -144,16 +145,15 @@ export function extractImages(embed: EmbedView | undefined): FeedImage[] {
 export function extractVideo(embed: EmbedView | undefined): FeedVideo | undefined {
   if (!embed) return undefined;
   if (embed.$type === "app.bsky.embed.video#view") {
-    const view = embed as Extract<EmbedView, { playlist: string }>;
     return {
-      thumbnail: view.thumbnail,
-      playlist: view.playlist,
-      alt: view.alt ?? "",
-      aspectRatio: view.aspectRatio,
+      thumbnail: embed.thumbnail,
+      playlist: embed.playlist,
+      alt: embed.alt ?? "",
+      aspectRatio: embed.aspectRatio,
     };
   }
   if (embed.$type === "app.bsky.embed.recordWithMedia#view") {
-    return extractVideo((embed as { media: EmbedView }).media);
+    return extractVideo(embed.media);
   }
   return undefined;
 }
@@ -181,7 +181,7 @@ export function parseFeedEntry(agent: Agent, raw: unknown): FeedItem | null {
   };
 }
 
-async function getJson(url: string): Promise<unknown | null> {
+async function getJson(url: string): Promise<unknown> {
   try {
     const res = await fetch(url, { headers: { accept: "application/json" } });
     if (!res.ok) {

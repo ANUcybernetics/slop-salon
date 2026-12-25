@@ -181,14 +181,14 @@ export function buildPost(item: FeedItem, avatars: AvatarMap): HTMLElement {
 }
 
 export function updateMutableFields(article: HTMLElement, item: FeedItem): void {
-  const timeEl = article.querySelector(".post-time time") as HTMLElement;
+  const timeEl = article.querySelector<HTMLElement>(".post-time time")!;
   timeEl.textContent = formatRelativeShort(item.createdAt);
 
-  const countsEl = article.querySelector(".post-counts") as HTMLElement;
+  const countsEl = article.querySelector<HTMLElement>(".post-counts")!;
   const total = item.replyCount + item.repostCount + item.likeCount;
   countsEl.hidden = total === 0;
   const set = (selector: string, n: number, word: string): void => {
-    const node = countsEl.querySelector(selector) as HTMLElement;
+    const node = countsEl.querySelector<HTMLElement>(selector)!;
     node.hidden = n === 0;
     node.textContent = `${n} ${word}`;
   };
@@ -214,7 +214,8 @@ export function setupChipGroup(
   };
   syncAll();
   root.addEventListener("click", (event) => {
-    const target = event.target as HTMLElement;
+    const { target } = event;
+    if (!(target instanceof Element)) return;
     if (allBtn && target.closest("button[data-media-all]")) {
       if (selected.size === 0) return;
       for (const btn of root.querySelectorAll<HTMLButtonElement>("button[data-value]")) {
@@ -254,8 +255,7 @@ export function renderFeed(opts: {
 
   const existing = new Map<string, HTMLElement>();
   for (const child of feedRoot.children) {
-    const node = child as HTMLElement;
-    if (node.dataset.uri) existing.set(node.dataset.uri, node);
+    if (child instanceof HTMLElement && child.dataset.uri) existing.set(child.dataset.uri, child);
   }
   const desired: HTMLElement[] = [];
   for (const item of filtered) {

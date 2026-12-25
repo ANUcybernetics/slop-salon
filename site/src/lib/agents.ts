@@ -25,6 +25,7 @@ type RegistryFile = {
   agents: Record<string, Omit<Agent, "name">>;
 };
 
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the repo's own registry
 const registry = parse(registryToml) as unknown as RegistryFile;
 
 export const providers: Provider[] = Object.entries(registry.providers).map(([id, data]) => ({
