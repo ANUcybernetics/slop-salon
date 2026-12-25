@@ -12,6 +12,10 @@ minimumReleaseAgeExclude:
   - "@astrojs/*"
 
 overrides:
+  # svgo (via astro) pins css-what ^7 and, through css-select, domutils ^3.
+  # Their advisories are fixed in these majors. Drop once svgo allows them.
+  css-what: ^8.1.0
+  domutils: ^4.1.0
   # eslint and @eslint/config-array (via eslint-plugin-perfectionist,
   # @e18e/eslint-plugin and eslint-plugin-unused-imports) pin minimatch ^10;
   # GHSA-g3hv-75wg-m249 is patched in >=11.0.1. Drop once they allow >=11.0.1.
