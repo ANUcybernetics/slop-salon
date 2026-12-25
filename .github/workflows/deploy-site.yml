@@ -58,16 +58,17 @@ jobs:
         run: pnpm run format:check
         working-directory: site
 
+      # Before lint: oxlint's type-aware rules read the types astro check generates.
+      - name: Typecheck
+        run: pnpm run typecheck
+        working-directory: site
+
       - name: Lint
         run: pnpm run lint
         working-directory: site
 
       - name: Lint CSS
         run: pnpm run lint:css
-        working-directory: site
-
-      - name: Typecheck
-        run: pnpm run typecheck
         working-directory: site
 
       - name: Test
