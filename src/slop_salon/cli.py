@@ -26,7 +26,7 @@ import tempfile
 import time
 from pathlib import Path
 
-import httpx
+import httpx2
 import typer
 
 from . import cadence as cadence_mod
@@ -300,7 +300,7 @@ def feed(
     for agent in targets:
         typer.echo(f"=== {agent.name} ({agent.handle}) ===")
         try:
-            response = httpx.get(
+            response = httpx2.get(
                 f"{APPVIEW}/xrpc/app.bsky.feed.getAuthorFeed",
                 params={
                     "actor": agent.handle,
@@ -310,7 +310,7 @@ def feed(
                 timeout=10.0,
             )
             response.raise_for_status()
-        except httpx.HTTPError as e:
+        except httpx2.HTTPError as e:
             typer.echo(f"  (error: {e})")
             continue
         for entry in response.json().get("feed", []):

@@ -47,7 +47,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-import httpx
+import httpx2
 import typer
 
 DEFAULT_PDS = "https://bsky.social"
@@ -265,7 +265,7 @@ class Session:
         return {"Authorization": f"Bearer {self.access_jwt}"}
 
 
-def _xrpc_error(resp: httpx.Response, endpoint: str) -> None:
+def _xrpc_error(resp: httpx2.Response, endpoint: str) -> None:
     """Print an XRPC error and exit. Bluesky returns JSON {error, message} on failure."""
     try:
         body = resp.json()
@@ -288,7 +288,7 @@ def create_session(handle: str, password: str) -> Session:
     session for any agent from `secrets.toml`; the in-sprite tool reads its own
     from the env via `_get_session`.
     """
-    resp = httpx.post(
+    resp = httpx2.post(
         f"{DEFAULT_PDS}/xrpc/com.atproto.server.createSession",
         json={"identifier": handle, "password": password},
         timeout=DEFAULT_TIMEOUT,
@@ -317,7 +317,7 @@ def _get_session() -> Session:
 
 
 # Ordered query pairs, as a tuple rather than a list. Both express "same key may
-# repeat", but httpx types `params` over `tuple[tuple[str, PrimitiveData], ...]`
+# repeat", but httpx2 types `params` over `tuple[tuple[str, PrimitiveData], ...]`
 # among others, and only the tuple form is covariant --- a `list[tuple[str, str]]`
 # is not assignable to `list[tuple[str, PrimitiveData]]`, so the list spelling
 # cannot be passed without a cast.
@@ -457,13 +457,13 @@ def _handle_of(did: str) -> str:
     """Resolve a DID to its current handle via the public AppView (no auth)."""
     if did not in _handle_cache:
         try:
-            resp = httpx.get(
+            resp = httpx2.get(
                 f"{APPVIEW}/xrpc/app.bsky.actor.getProfile",
                 params={"actor": did},
                 timeout=DEFAULT_TIMEOUT,
             )
             _handle_cache[did] = resp.json().get("handle", "") if resp.status_code == 200 else ""
-        except httpx.HTTPError:
+        except httpx2.HTTPError:
             _handle_cache[did] = ""
     return _handle_cache[did]
 
@@ -583,7 +583,7 @@ def _recent_duplicate(session: Session, record: dict) -> tuple[str, str] | None:
     except ValueError:
         window_min = DEDUP_WINDOW_MIN
     try:
-        resp = httpx.get(
+        resp = httpx2.get(
             f"{session.pds}/xrpc/com.atproto.repo.listRecords",
             params={"repo": session.did, "collection": "app.bsky.feed.post", "limit": 50},
             headers=session.auth_headers,
@@ -616,7 +616,7 @@ def get(
     """GET an XRPC query method; prints the JSON response to stdout."""
     pairs = _parse_params(param or [])
     session = _get_session()
-    resp = httpx.get(
+    resp = httpx2.get(
         f"{session.pds}/xrpc/{nsid}",
         params=pairs,
         headers=session.auth_headers,
@@ -720,16 +720,16 @@ def post(
     if parsed is not None:
         # A parsed body (inline, or a --file createRecord) is re-serialised so
         # the provenance stamp travels with it.
-        resp = httpx.post(url, headers=session.auth_headers, json=parsed, timeout=DEFAULT_TIMEOUT)
+        resp = httpx2.post(url, headers=session.auth_headers, json=parsed, timeout=DEFAULT_TIMEOUT)
     elif file is not None:
-        resp = httpx.post(
+        resp = httpx2.post(
             url,
             headers={**session.auth_headers, "Content-Type": _mime_of(file)},
             content=file_bytes,
             timeout=UPLOAD_TIMEOUT,
         )
     else:
-        resp = httpx.post(url, headers=session.auth_headers, timeout=DEFAULT_TIMEOUT)
+        resp = httpx2.post(url, headers=session.auth_headers, timeout=DEFAULT_TIMEOUT)
     if resp.status_code != 200:
         _xrpc_error(resp, nsid)
     typer.echo(resp.text)
@@ -743,7 +743,7 @@ def whoami():
 
 
 def _xrpc_get(session: Session, nsid: str, params: QueryPairs) -> dict:
-    resp = httpx.get(
+    resp = httpx2.get(
         f"{session.pds}/xrpc/{nsid}",
         params=params,
         headers=session.auth_headers,

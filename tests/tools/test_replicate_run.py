@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-import httpx
+import httpx2
 import pytest
 from replicate.helpers import FileOutput
 from typer.testing import CliRunner
@@ -33,13 +33,13 @@ PNG = b"\x89PNG\r\n\x1a\nfake"
 URL = "https://replicate.delivery/pbxt/result.png"
 
 
-def _response(content: bytes, content_type: str) -> httpx.Response:
+def _response(content: bytes, content_type: str) -> httpx2.Response:
     """A real Response --- a MagicMock would satisfy any guard we write."""
-    return httpx.Response(
+    return httpx2.Response(
         200,
         content=content,
         headers={"content-type": content_type},
-        request=httpx.Request("GET", URL),
+        request=httpx2.Request("GET", URL),
     )
 
 
@@ -55,7 +55,7 @@ def test_run_image_output_downloads_to_assets(replicate_env, tmp_path, monkeypat
 
     with (
         patch("slop_salon.tools.replicate_run.replicate") as mock_replicate,
-        patch("slop_salon.tools.replicate_run.httpx.get") as mock_get,
+        patch("slop_salon.tools.replicate_run.httpx2.get") as mock_get,
     ):
         mock_replicate.run.return_value = [URL]
         mock_get.return_value = _response(PNG, "image/png")
@@ -82,7 +82,7 @@ def test_run_downloads_a_fileoutput_not_just_a_str(replicate_env, tmp_path, monk
 
     with (
         patch("slop_salon.tools.replicate_run.replicate") as mock_replicate,
-        patch("slop_salon.tools.replicate_run.httpx.get") as mock_get,
+        patch("slop_salon.tools.replicate_run.httpx2.get") as mock_get,
     ):
         mock_replicate.run.return_value = [_file_output(URL)]
         mock_get.return_value = _response(PNG, "image/png")
@@ -104,7 +104,7 @@ def test_run_refuses_to_save_an_error_body_as_media(replicate_env, tmp_path, mon
 
     with (
         patch("slop_salon.tools.replicate_run.replicate") as mock_replicate,
-        patch("slop_salon.tools.replicate_run.httpx.get") as mock_get,
+        patch("slop_salon.tools.replicate_run.httpx2.get") as mock_get,
     ):
         mock_replicate.run.return_value = [_file_output(URL)]
         mock_get.return_value = _response(

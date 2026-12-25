@@ -15,7 +15,7 @@ import subprocess
 from dataclasses import dataclass
 from typing import Protocol
 
-import httpx
+import httpx2
 
 SPRITES_BASE_URL = "https://api.sprites.dev/v1"
 
@@ -63,10 +63,10 @@ class SpritesClient:
         token = os.environ.get("SPRITES_API_TOKEN")
         if not token:
             raise RuntimeError("SPRITES_API_TOKEN env var is required")
-        self._client = httpx.Client(
+        self._client = httpx2.Client(
             base_url=base_url,
             headers={"Authorization": f"Bearer {token}"},
-            timeout=httpx.Timeout(60.0),
+            timeout=httpx2.Timeout(60.0),
         )
 
     def create_sprite(self, name: str, labels: list[str] | None = None) -> str:

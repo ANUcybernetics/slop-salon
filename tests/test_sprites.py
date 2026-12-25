@@ -1,4 +1,4 @@
-"""Tests for slop_salon.sprites: REST calls are mocked with pytest-httpx, exec
+"""Tests for slop_salon.sprites: REST calls are mocked at the transport, exec
 shells out to the `sprite` CLI so subprocess.run is mocked."""
 
 from __future__ import annotations
@@ -7,10 +7,11 @@ import json
 from unittest.mock import MagicMock, patch
 
 import pytest
-from pytest_httpx import HTTPXMock
 
 from slop_salon import sprites
 from slop_salon.sprites import SpritesClient
+
+from .conftest import HTTPMock
 
 
 @pytest.fixture
@@ -19,14 +20,14 @@ def client(monkeypatch):
     return SpritesClient()
 
 
-def test_create_sprite_sends_labels_and_returns_name(client, httpx_mock: HTTPXMock):
+def test_create_sprite_sends_labels_and_returns_name(client, httpx_mock: HTTPMock):
     httpx_mock.add_response(method="POST", json={"name": "lou", "status": "cold"})
     assert client.create_sprite("lou", labels=["slop", "salon=one"]) == "lou"
     body = json.loads(httpx_mock.get_requests()[0].content)
     assert body == {"name": "lou", "labels": ["slop", "salon=one"]}
 
 
-def test_set_labels_and_policy_hit_their_endpoints(client, httpx_mock: HTTPXMock):
+def test_set_labels_and_policy_hit_their_endpoints(client, httpx_mock: HTTPMock):
     httpx_mock.add_response(method="PUT", url="https://api.sprites.dev/v1/sprites/lou", json={})
     httpx_mock.add_response(
         method="POST", url="https://api.sprites.dev/v1/sprites/lou/policy/network", json={}
@@ -38,7 +39,7 @@ def test_set_labels_and_policy_hit_their_endpoints(client, httpx_mock: HTTPXMock
     assert json.loads(post.content) == {"rules": [{"include": "defaults"}]}
 
 
-def test_destroy_tolerates_an_already_missing_sprite(client, httpx_mock: HTTPXMock):
+def test_destroy_tolerates_an_already_missing_sprite(client, httpx_mock: HTTPMock):
     httpx_mock.add_response(method="DELETE", status_code=404)
     client.destroy_sprite("lou")
 

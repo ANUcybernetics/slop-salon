@@ -21,7 +21,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse
 
-import httpx
+import httpx2
 import replicate
 import typer
 
@@ -221,7 +221,7 @@ def _filename_from_url(url: str, idx: int) -> str:
 _TEXT_TYPES = ("application/json", "text/")
 
 
-def _reject_reason(response: httpx.Response) -> str | None:
+def _reject_reason(response: httpx2.Response) -> str | None:
     """Why this response must not be written to disk, or None if it is fine."""
     content_type = response.headers.get("content-type", "").split(";")[0].strip().lower()
     if content_type.startswith(_TEXT_TYPES):
@@ -270,7 +270,7 @@ def run(
             typer.echo(item if isinstance(item, str) else str(item))
             continue
 
-        response = httpx.get(url, follow_redirects=True)
+        response = httpx2.get(url, follow_redirects=True)
         response.raise_for_status()
         reason = _reject_reason(response)
         if reason is not None:

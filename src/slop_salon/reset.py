@@ -23,7 +23,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-import httpx
+import httpx2
 
 from .config import load_config
 from .provision import build_template_files, write_files
@@ -97,7 +97,7 @@ def push_season_reset(remote: str, files: dict[str, str], tag: str) -> str:
         return branch
 
 
-def _xrpc(client: httpx.Client, method: str, nsid: str, **kwargs) -> dict:
+def _xrpc(client: httpx2.Client, method: str, nsid: str, **kwargs) -> dict:
     resp = client.request(method, f"/xrpc/{nsid}", **kwargs)
     if resp.status_code != 200:
         raise RuntimeError(f"{nsid} returned {resp.status_code}: {resp.text}")
@@ -108,7 +108,7 @@ def _now_iso() -> str:
     return dt.datetime.now(dt.UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def list_follow_rkeys(client: httpx.Client, did: str) -> list[str]:
+def list_follow_rkeys(client: httpx2.Client, did: str) -> list[str]:
     rkeys: list[str] = []
     cursor: str | None = None
     while True:
@@ -122,7 +122,7 @@ def list_follow_rkeys(client: httpx.Client, did: str) -> list[str]:
             return rkeys
 
 
-def follow(client: httpx.Client, did: str, handle: str) -> None:
+def follow(client: httpx2.Client, did: str, handle: str) -> None:
     subject = _xrpc(client, "GET", "com.atproto.identity.resolveHandle", params={"handle": handle})
     _xrpc(
         client,
@@ -140,7 +140,7 @@ def follow(client: httpx.Client, did: str, handle: str) -> None:
     )
 
 
-def post_season_marker(client: httpx.Client, did: str, text: str = MARKER_TEXT) -> dict:
+def post_season_marker(client: httpx2.Client, did: str, text: str = MARKER_TEXT) -> dict:
     """Post `text` under the agent's name and return its strong ref. On retry an
     existing marker among recent posts is returned rather than duplicated."""
     feed = _xrpc(
@@ -170,7 +170,7 @@ def reset_bluesky(session: Session, siblings: list[str], marker: bool = True) ->
     """Unfollow everyone, follow `siblings`, post and pin the season marker,
     rewrite the profile as `build_reset_profile`, and mark every notification
     seen so the routine's unread filter starts now."""
-    with httpx.Client(
+    with httpx2.Client(
         base_url=session.pds, headers=session.auth_headers, timeout=BLUESKY_TIMEOUT
     ) as client:
         rkeys = list_follow_rkeys(client, session.did)

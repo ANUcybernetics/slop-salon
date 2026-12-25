@@ -1,6 +1,6 @@
 """Tests for the single-tool `bsky` CLI.
 
-Strategy: mock HTTP at the wire level via pytest-httpx and assert on the
+Strategy: mock HTTP at the wire level with the httpx_mock fixture and assert on the
 exact requests Bluesky receives — URLs, methods, headers, JSON bodies.
 This catches mistakes in URL construction, content-type detection, and
 auth wiring that a higher-level mock would silently absorb.

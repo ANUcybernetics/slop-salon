@@ -5,7 +5,10 @@ from __future__ import annotations
 import base64
 import datetime as dt
 import json
+from collections.abc import Iterator
+from dataclasses import dataclass, field
 
+import httpx2
 import pytest
 
 REGISTRY = """
@@ -91,6 +94,58 @@ bsky_password = "gert-pw"
 [agents.vita]
 bsky_password = "vita-pw"
 """
+
+
+def _same_url(expected: str, actual: httpx2.URL) -> bool:
+    """Whether the two match, however their queries are escaped."""
+    url = httpx2.URL(expected)
+    return url.copy_with(query=None) == actual.copy_with(query=None) and url.params == actual.params
+
+
+@dataclass
+class HTTPMock:
+    """Canned httpx2 responses, each served once unless reusable, and a record of
+    every request."""
+
+    responses: list[tuple[str | None, str | None, int, object, bool]] = field(default_factory=list)
+    unused: list[int] = field(default_factory=list)
+    requests: list[httpx2.Request] = field(default_factory=list)
+
+    def add_response(
+        self,
+        *,
+        method: str | None = None,
+        url: str | None = None,
+        status_code: int = 200,
+        json: object = None,
+        is_reusable: bool = False,
+    ) -> None:
+        self.unused.append(len(self.responses))
+        self.responses.append((method, url, status_code, json, is_reusable))
+
+    def get_requests(self) -> list[httpx2.Request]:
+        return self.requests
+
+    def handle(self, request: httpx2.Request) -> httpx2.Response:
+        request.read()
+        self.requests.append(request)
+        for i, (method, url, status_code, body, is_reusable) in enumerate(self.responses):
+            if (i in self.unused or is_reusable) and (
+                method in (None, request.method) and (url is None or _same_url(url, request.url))
+            ):
+                if i in self.unused:
+                    self.unused.remove(i)
+                return httpx2.Response(status_code, json=body, request=request)
+        raise AssertionError(f"unexpected request: {request.method} {request.url}")
+
+
+@pytest.fixture
+def httpx_mock(monkeypatch) -> Iterator[HTTPMock]:
+    """Every httpx2 request a test makes, answered from the responses it adds."""
+    mock = HTTPMock()
+    monkeypatch.setattr(httpx2.HTTPTransport, "handle_request", lambda _, req: mock.handle(req))
+    yield mock
+    assert not mock.unused, f"never requested: {[mock.responses[i][:2] for i in mock.unused]}"
 
 
 @pytest.fixture(autouse=True)
