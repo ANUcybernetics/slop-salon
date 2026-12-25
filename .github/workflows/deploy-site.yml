@@ -28,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       # node and pnpm come from the repo-root mise.toml, so the runner resolves
       # the same versions as the local machine.

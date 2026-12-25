@@ -29,6 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       # python, uv, node, pnpm and bats all come from mise.toml, so the runner
       # resolves exactly what a local `mise run check` does. bats especially:
