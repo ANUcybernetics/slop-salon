@@ -24,6 +24,7 @@ def put_file(repo: str, path: str, content: str, message: str, env: dict[str, st
         ["gh", "api", f"repos/{repo}/contents/{path}"],
         capture_output=True,
         text=True,
+        check=False,
         env=env,
     )
     sha: str | None = None

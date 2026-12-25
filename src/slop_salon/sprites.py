@@ -36,7 +36,7 @@ def _exec_flags() -> list[str]:
     """
     try:
         help_text = subprocess.run(
-            ["sprite", "exec", "--help"], capture_output=True, text=True, timeout=30
+            ["sprite", "exec", "--help"], capture_output=True, text=True, check=False, timeout=30
         ).stdout
     except OSError, subprocess.SubprocessError:
         return []
@@ -114,7 +114,9 @@ class SpritesClient:
                         f"env var {key} contains a comma, which `sprite exec --env` cannot carry"
                     )
             args += ["--env", ",".join(f"{k}={v}" for k, v in env.items())]
-        result = subprocess.run([*args, "--", *command], capture_output=True, text=True)
+        result = subprocess.run(
+            [*args, "--", *command], capture_output=True, text=True, check=False
+        )
         return ExecResult(stdout=result.stdout, stderr=result.stderr, exit_code=result.returncode)
 
     def attach(self, sprite_id: str, session_id: str) -> ExecResult:
@@ -128,5 +130,6 @@ class SpritesClient:
             ["sprite", "sessions", "attach", "-s", sprite_id, session_id],
             capture_output=True,
             text=True,
+            check=False,
         )
         return ExecResult(stdout=result.stdout, stderr=result.stderr, exit_code=result.returncode)

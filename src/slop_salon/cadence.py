@@ -126,6 +126,7 @@ def analyse(oncalendar: str, iterations: int = 4) -> str:
         ["systemd-analyze", "calendar", f"--iterations={iterations}", oncalendar],
         capture_output=True,
         text=True,
+        check=False,
     )
     if result.returncode != 0:
         raise ValueError(f"invalid OnCalendar {oncalendar!r}: {result.stderr.strip()}")
@@ -138,6 +139,7 @@ def active_oncalendar(timer: str = "slop-wake.timer") -> str | None:
         ["systemctl", "--user", "show", timer, "-p", "TimersCalendar"],
         capture_output=True,
         text=True,
+        check=False,
     )
     if result.returncode != 0:
         return None

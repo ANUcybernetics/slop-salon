@@ -276,8 +276,10 @@ def diff(
         [
             "bash",
             "-lc",
-            f"cd ~/slop-salon-{shlex.quote(name)} && "
-            f"git log --since={shlex.quote(since)} --stat -p",
+            (
+                f"cd ~/slop-salon-{shlex.quote(name)} && "
+                f"git log --since={shlex.quote(since)} --stat -p"
+            ),
         ],
     )
     typer.echo(result.stdout)

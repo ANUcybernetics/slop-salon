@@ -152,7 +152,9 @@ def test_the_tick_runs_every_tool_command_under_the_memory_cap(tmp_path):
     fake.write_text('#!/bin/sh\n"$CLAUDE_CODE_SHELL_PREFIX" "ulimit -d; echo tool ran"\n')
     fake.chmod(0o755)
     env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"}
-    result = subprocess.run(tick_command("tick"), capture_output=True, text=True, env=env)
+    result = subprocess.run(
+        tick_command("tick"), capture_output=True, text=True, check=False, env=env
+    )
     assert result.returncode == 0, result.stderr
     assert tick_output(result.stdout) == f"{TOOL_DATA_LIMIT_KB}\ntool ran"
 

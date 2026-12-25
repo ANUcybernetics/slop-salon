@@ -50,6 +50,7 @@ def corpus_at(repo: Path, rev: str) -> str:
             ["git", "-C", str(repo), "show", f"{rev}:{f}"],
             capture_output=True,
             text=True,
+            check=False,
         )
         if blob.returncode == 0:
             parts.append(blob.stdout)

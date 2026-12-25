@@ -261,6 +261,7 @@ def provision_agent(
         subprocess.run(
             ["gh", "repo", "view", agent.github_repo, "--json", "name"],
             capture_output=True,
+            check=False,
             env=gh_env,
         ).returncode
         == 0

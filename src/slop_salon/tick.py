@@ -54,9 +54,11 @@ def tick_command(prompt: str) -> list[str]:
     return [
         "bash",
         "-lc",
-        f"echo {shlex.quote(SESSION_MARKER)} $$; "
-        f"printf %s {shlex.quote(_TOOLCAP)} > {tmp} && chmod +x {tmp} && mv -f {tmp} {cap} && "
-        f"CLAUDE_CODE_SHELL_PREFIX={cap} slop-tick {shlex.quote(prompt)}",
+        (
+            f"echo {shlex.quote(SESSION_MARKER)} $$; "
+            f"printf %s {shlex.quote(_TOOLCAP)} > {tmp} && chmod +x {tmp} && mv -f {tmp} {cap} && "
+            f"CLAUDE_CODE_SHELL_PREFIX={cap} slop-tick {shlex.quote(prompt)}"
+        ),
     ]
 
 

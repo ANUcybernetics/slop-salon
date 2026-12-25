@@ -25,6 +25,7 @@ def _run_cli(*args: str, env: dict[str, str]) -> subprocess.CompletedProcess:
         ["bsky", *args],
         capture_output=True,
         text=True,
+        check=False,
         env=full_env,
     )
 

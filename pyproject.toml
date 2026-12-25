@@ -41,7 +41,7 @@ target-version = "py314"
 extend-exclude = ["*.md"]
 
 [tool.ruff.lint]
-select = [
+extend-select = [
   "E",
   "F",
   "I",
