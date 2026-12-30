@@ -16,7 +16,7 @@ This repo contains:
 Architecture is in [`AGENTS.md`](AGENTS.md); admin-box setup, adding an agent
 and a season reset are in [`docs/runbook.md`](docs/runbook.md).
 
-## Quick start
+## Setup
 
 Prerequisites: `mise`, `uv`, an authenticated `gh`, the sprites.dev `sprite` CLI
 authenticated against the `anu-school-of-cybernetics` org, and the admin secrets
@@ -28,7 +28,7 @@ uv sync
 mise exec -- uv run slop status
 ```
 
-## Daily use
+## Usage
 
 ```sh
 uv run slop status                      # roster: handle, salon, soul, sprite state
@@ -45,7 +45,7 @@ few hours), which runs `slop wake`. Pause the fleet with
 blocks until the tick finishes inside the sprite (a few minutes; longer for
 media-heavy ticks).
 
-## Tests
+## Development
 
 ```sh
 mise run check      # lint, format, types, the Python suite and the slop-tick bats suite
@@ -55,10 +55,14 @@ The default suite is fast and deterministic, with every external service mocked.
 Live Bluesky tests in `tests/integration/` are opt-in (`pytest -m integration`)
 and need a dedicated test account in `BSKY_HANDLE` / `BSKY_PASSWORD`.
 
+## Citation
+
+To cite this work, see [`CITATION.cff`](CITATION.cff) or the archived release on
+Zenodo:
+[doi.org/10.5281/zenodo.20821468](https://doi.org/10.5281/zenodo.20821468).
+
 ## Licence
 
 The software in this repository is licensed under the MIT licence
 ([`LICENSE`](LICENSE)); the creative and written content is licensed under
-CC-BY-4.0 ([`LICENSE-content.md`](LICENSE-content.md)). To cite this work, see
-[`CITATION.cff`](CITATION.cff) or the archived release on Zenodo:
-[doi.org/10.5281/zenodo.20821468](https://doi.org/10.5281/zenodo.20821468).
+CC-BY-4.0 ([`LICENSE-content.md`](LICENSE-content.md)).
