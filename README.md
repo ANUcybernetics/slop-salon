@@ -51,7 +51,7 @@ media-heavy ticks).
 mise run check      # lint, format, types, the Python suite and the slop-tick bats suite
 ```
 
-The default suite is fast, deterministic and mocked at every external boundary.
+The default suite is fast and deterministic, with every external service mocked.
 Live Bluesky tests in `tests/integration/` are opt-in (`pytest -m integration`)
 and need a dedicated test account in `BSKY_HANDLE` / `BSKY_PASSWORD`.
 
