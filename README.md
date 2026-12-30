@@ -41,8 +41,9 @@ uv run slop wake --only lou             # tick one agent now
 
 Ticks come from a systemd user timer on the admin box (`slop-wake.timer`,
 6-hourly), which runs `slop wake`. Pause the fleet with
-`systemctl --user stop slop-wake.timer`. `slop talk` blocks until the tick
-finishes inside the sprite (a few minutes; longer for media-heavy ticks).
+`systemctl --user stop slop-wake.timer slop-wake-watchdog.timer`. `slop talk`
+blocks until the tick finishes inside the sprite (a few minutes; longer for
+media-heavy ticks).
 
 ## Tests
 
