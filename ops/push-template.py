@@ -28,7 +28,7 @@ def push_template(name: str, filename: str, config_path: str = "slop_salon.toml"
     agent = config.agents[name]
     token = os.environ.get("SLOP_GH_TOKEN")
     if not token:
-        raise SystemExit("SLOP_GH_TOKEN is not set (~/.config/mise/config.local.toml)")
+        raise SystemExit("SLOP_GH_TOKEN is not set (docs/runbook.md, 1.3)")
     files = build_template_files(config, agent)
     if filename not in files:
         raise SystemExit(f"no template renders to {filename!r}; have {sorted(files)}")

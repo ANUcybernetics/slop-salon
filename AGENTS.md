@@ -110,9 +110,9 @@ whose PEP-723 scripts resolve their own deps.
 
 Secrets: shared admin tokens (`SLOP_GH_TOKEN`, `SLOP_REPLICATE_API_TOKEN`,
 `SPRITES_API_TOKEN`, `SLOP_CLAUDE_OAUTH_TOKEN`, `SLOP_CODEX_AUTH_PATH`,
-`OPENROUTER_API_KEY` for the presets script) live in
-`~/.config/mise/config.local.toml`; per-agent Bluesky app passwords live in
-`secrets.toml` (gitignored; see `secrets.example.toml`).
+`OPENROUTER_API_KEY` for the presets script) come from the encrypted files that
+`mise.toml` lists; per-agent Bluesky app passwords live in `secrets.toml`
+(gitignored; see `secrets.example.toml`).
 
 ## Site
 

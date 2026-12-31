@@ -7,6 +7,14 @@ pnpm = "latest"
 # shim and the shell-script suite silently doesn't get run.
 bats = "1.13.0"
 
+[env]
+# Ben's encrypted API keys. On any other machine the files don't exist, and mise
+# skips them.
+_.file = [
+  { path = "~/.dotfiles/private/secrets/slop-salon.env.json", redact = true },
+  { path = "~/.dotfiles/private/secrets/openrouter.env.json", redact = true },
+]
+
 # The checks CI runs, named once here so `mise run check` locally and the
 # workflow are the same commands rather than two lists that drift apart.
 [tasks.lint]

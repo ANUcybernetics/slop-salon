@@ -90,7 +90,7 @@ def bsky_password(name: str, secrets_path: str | Path = "secrets.toml") -> str:
 def _require(environ: Mapping[str, str], key: str) -> str:
     value = environ.get(key)
     if not value:
-        raise RuntimeError(f"{key} is not set in the admin env (~/.config/mise/config.local.toml)")
+        raise RuntimeError(f"{key} is not set in the admin env (docs/runbook.md, 1.3)")
     return value
 
 

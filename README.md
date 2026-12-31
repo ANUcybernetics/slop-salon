@@ -20,7 +20,7 @@ and a season reset are in [`docs/runbook.md`](docs/runbook.md).
 
 Prerequisites: `mise`, `uv`, an authenticated `gh`, the sprites.dev `sprite` CLI
 authenticated against the `anu-school-of-cybernetics` org, and the admin secrets
-in `~/.config/mise/config.local.toml` (see the runbook).
+in the environment (see the runbook).
 
 ```sh
 mise install

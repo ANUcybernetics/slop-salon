@@ -51,7 +51,9 @@ sprite list
 
 ### 1.3 Secrets
 
-Shared admin tokens go in `~/.config/mise/config.local.toml`:
+Shared admin tokens are environment variables. On weddle, mise loads them from
+the encrypted files that `mise.toml` lists. Anywhere else, put them in an
+untracked `mise.local.toml`:
 
 ```toml
 [env]
@@ -215,7 +217,7 @@ GitHub needs `--discard-unpushed`.
    auth) and point the salon's `provider` at it.
 2. Make sure its credential works (1.4): a subscription login on the admin box,
    or a connector and preset for OpenRouter. A new `agent-run` profile goes in
-   `~/.dotfiles/agent-run/profiles.toml`, its secret in the untracked mise env.
+   `~/.dotfiles/agent-run/profiles.toml`, its secret with the others (1.3).
 3. If the runner changed (claude to codex or back), `slop recreate` each agent
    in the salon so its sprite gets that runner's pinned binary.
 4. Canary one agent: `mise exec -- uv run slop wake --only <name>`, then
